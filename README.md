@@ -1,4 +1,15 @@
-# bolt.diy
+# bolt.gives (Alpha)
+
+`bolt.gives` is an **alpha testing mirror** of the official upstream project: https://github.com/stackblitz-labs/bolt.diy
+
+This repository exists so we can **test large codebase changes and experimental feature implementations** in a separate “staging” repo, then submit focused PRs upstream to **bolt.diy** for official distribution.
+
+- Upstream (official): https://github.com/stackblitz-labs/bolt.diy
+- Alpha testing (this repo): https://github.com/embire2/bolt.gives
+
+Contributions are welcome and follow the same **fork → branch → PR** workflow used by `bolt.diy`. See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+---
 
 [![bolt.diy: AI-Powered Full-Stack Web Development in the Browser](./public/social_preview_index.jpg)](https://bolt.diy)
 

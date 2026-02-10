@@ -1,242 +1,144 @@
-# Contribution Guidelines
+# Contributing to bolt.gives (Alpha)
 
-Welcome! This guide provides all the details you need to contribute effectively to the project. Thank you for helping us make **bolt.diy** a better tool for developers worldwide. 💡
+`bolt.gives` is an **alpha testing mirror** of the upstream project `stackblitz-labs/bolt.diy`.
 
----
+We use this repo to test larger or riskier changes in isolation, then upstream the results as focused pull requests to the official project.
 
-## 📋 Table of Contents
+- Upstream (official): https://github.com/stackblitz-labs/bolt.diy
+- Alpha repo (this): https://github.com/embire2/bolt.gives
 
-1. [Code of Conduct](#code-of-conduct)
-2. [How Can I Contribute?](#how-can-i-contribute)
-3. [Pull Request Guidelines](#pull-request-guidelines)
-4. [Coding Standards](#coding-standards)
-5. [Development Setup](#development-setup)
-6. [Testing](#testing)
-7. [Deployment](#deployment)
-8. [Docker Deployment](#docker-deployment)
-9. [VS Code Dev Containers Integration](#vs-code-dev-containers-integration)
+## How Contributions Work
 
----
-
-## 🛡️ Code of Conduct
-
-This project is governed by our **Code of Conduct**. By participating, you agree to uphold this code. Report unacceptable behavior to the project maintainers.
-
----
-
-## 🛠️ How Can I Contribute?
-
-### 1️⃣ Reporting Bugs or Feature Requests
-
-- Check the [issue tracker](#) to avoid duplicates.
-- Use issue templates (if available).
-- Provide detailed, relevant information and steps to reproduce bugs.
-
-### 2️⃣ Code Contributions
+Contributions are welcome and follow the same workflow as `bolt.diy`:
 
 1. Fork the repository.
 2. Create a feature or fix branch.
-3. Write and test your code.
-4. Submit a pull request (PR).
+3. Write code and tests.
+4. Open a pull request (PR) back to `embire2/bolt.gives`.
 
-### 3️⃣ Join as a Core Contributor
+Direct pushes to `main` should be reserved for repository maintenance.
 
-Interested in maintaining and growing the project? Fill out our [Contributor Application Form](https://forms.gle/TBSteXSDCtBDwr5m7).
+## Pull Request Requirements
 
----
+### 1. One feature/bug per PR
 
-## ✅ Pull Request Guidelines
+Keep PRs focused. Bundling unrelated changes slows review and makes it hard to revert/bisect.
 
-### PR Checklist
+### 2. PR title must use Conventional Commits
 
-- Branch from the **main** branch.
-- Update documentation, if needed.
-- Test all functionality manually.
-- Focus on one feature/bug per PR.
+This repo uses semantic PR title checks. Use a conventional prefix:
 
-### Review Process
+- `fix: ...`
+- `feat: ...`
+- `docs: ...`
+- `refactor: ...`
+- `test: ...`
+- `chore: ...`
 
-1. Manual testing by reviewers.
-2. At least one maintainer review required.
-3. Address review comments.
-4. Maintain a clean commit history.
+Use a **lowercase** prefix and a **lowercase** first letter after the colon (example: `fix: improve xyz`, not `Fix: Improve xyz`).
 
----
+### 3. Tests are required
 
-## 📏 Coding Standards
+At minimum, run:
 
-### General Guidelines
+```bash
+pnpm run typecheck
+pnpm run lint
+pnpm test
+```
 
-- Follow existing code style.
-- Comment complex logic.
-- Keep functions small and focused.
-- Use meaningful variable names.
+If your change touches core user flows (chat streaming, providers, file actions, deployments, etc.), also run an **end-to-end smoke test** locally (see below).
 
----
+## Local Development Setup
 
-## 🖥️ Development Setup
+### 1. Fork + clone
 
-### 1️⃣ Initial Setup
+1. Fork `embire2/bolt.gives` to your GitHub account.
+2. Clone your fork:
 
-- Clone the repository:
-  ```bash
-  git clone https://github.com/stackblitz-labs/bolt.diy.git
-  ```
-- Install dependencies:
-  ```bash
-  pnpm install
-  ```
-- Set up environment variables:
-  1. Rename `.env.example` to `.env.local`.
-  2. Add your API keys:
-     ```bash
-     GROQ_API_KEY=XXX
-     HuggingFace_API_KEY=XXX
-     OPENAI_API_KEY=XXX
-     ...
-     ```
-  3. Optionally set:
-     - Debug level: `VITE_LOG_LEVEL=debug`
-     - Context size: `DEFAULT_NUM_CTX=32768`
+```bash
+git clone https://github.com/<your-username>/bolt.gives.git
+cd bolt.gives
+```
 
-**Note**: Never commit your `.env.local` file to version control. It’s already in `.gitignore`.
+3. Add the alpha repo as `upstream` and fetch it:
 
-### 2️⃣ Run Development Server
+```bash
+git remote add upstream https://github.com/embire2/bolt.gives.git
+git fetch upstream
+```
+
+### 2. Create a branch
+
+Create your branch from `upstream/main`:
+
+```bash
+git checkout -b feat/<short-name> upstream/main
+```
+
+Use `fix/<short-name>` for bug fixes.
+
+### 3. Install dependencies
+
+```bash
+pnpm install
+```
+
+### 4. Configure environment
+
+Create your local env file and add provider keys:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local` and add your keys (example for OpenAI):
+
+```bash
+OPENAI_API_KEY=...
+```
+
+Do not commit `.env.local` (it is gitignored).
+
+### 5. Run the dev server
 
 ```bash
 pnpm run dev
 ```
 
-**Tip**: Use **Google Chrome Canary** for local testing.
+## End-to-End Smoke Test (Required For Core Changes)
 
----
+If your PR affects chat streaming, LLM providers, or anything user-facing in the build/discuss flow:
 
-## 🧪 Testing
+1. Set at least one provider key in `.env.local` (example: `OPENAI_API_KEY`).
+2. Start the dev server: `pnpm run dev`
+3. Open the app at `http://localhost:5173`
+4. Select the provider/model you configured and send a simple prompt (example: "Reply with OK").
+5. Confirm the response renders and streaming completes without errors.
 
-Run the test suite with:
+If you prefer a command-line smoke test, you can POST to `/api/chat` while the dev server is running, but do not paste API keys into issue threads, PRs, or commit messages.
 
-```bash
-pnpm test
-```
+## Submitting Your PR
 
----
-
-## 🚀 Deployment
-
-### Deploy to Cloudflare Pages
+1. Push your branch:
 
 ```bash
-pnpm run deploy
+git push -u origin HEAD
 ```
 
-Ensure you have required permissions and that Wrangler is configured.
+2. Open a PR from your fork to `embire2/bolt.gives` (`main`).
+3. In the PR description, include:
+   - What changed and why
+   - Any new settings/env vars
+   - How you tested (commands + what you verified)
 
----
-
-## 🐳 Docker Deployment
-
-This section outlines the methods for deploying the application using Docker. The processes for **Development** and **Production** are provided separately for clarity.
-
----
-
-### 🧑‍💻 Development Environment
-
-#### Build Options
-
-**Option 1: Helper Scripts**
+## Keeping Your Fork Up To Date
 
 ```bash
-# Development build
-npm run dockerbuild
+git fetch upstream
+git checkout main
+git merge upstream/main
+git push origin main
 ```
 
-**Option 2: Direct Docker Build Command**
-
-```bash
-docker build . --target bolt-ai-development
-```
-
-**Option 3: Docker Compose Profile**
-
-```bash
-docker compose --profile development up
-```
-
-#### Running the Development Container
-
-```bash
-docker run -p 5173:5173 --env-file .env.local bolt-ai:development
-```
-
----
-
-### 🏭 Production Environment
-
-#### Build Options
-
-**Option 1: Helper Scripts**
-
-```bash
-# Production build
-npm run dockerbuild:prod
-```
-
-**Option 2: Direct Docker Build Command**
-
-```bash
-docker build . --target bolt-ai-production
-```
-
-**Option 3: Docker Compose Profile**
-
-```bash
-docker compose --profile production up
-```
-
-#### Running the Production Container
-
-```bash
-docker run -p 5173:5173 --env-file .env.local bolt-ai:production
-```
-
----
-
-### Coolify Deployment
-
-For an easy deployment process, use [Coolify](https://github.com/coollabsio/coolify):
-
-1. Import your Git repository into Coolify.
-2. Choose **Docker Compose** as the build pack.
-3. Configure environment variables (e.g., API keys).
-4. Set the start command:
-   ```bash
-   docker compose --profile production up
-   ```
-
----
-
-## 🛠️ VS Code Dev Containers Integration
-
-The `docker-compose.yaml` configuration is compatible with **VS Code Dev Containers**, making it easy to set up a development environment directly in Visual Studio Code.
-
-### Steps to Use Dev Containers
-
-1. Open the command palette in VS Code (`Ctrl+Shift+P` or `Cmd+Shift+P` on macOS).
-2. Select **Dev Containers: Reopen in Container**.
-3. Choose the **development** profile when prompted.
-4. VS Code will rebuild the container and open it with the pre-configured environment.
-
----
-
-## 🔑 Environment Variables
-
-Ensure `.env.local` is configured correctly with:
-
-- API keys.
-- Context-specific configurations.
-
-Example for the `DEFAULT_NUM_CTX` variable:
-
-```bash
-DEFAULT_NUM_CTX=24576 # Uses 32GB VRAM
-```
+Or use `rebase` if that is your preferred workflow.
